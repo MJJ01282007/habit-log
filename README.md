@@ -68,6 +68,16 @@ selfcheck.py      环境自检
 static/index.html 前端（单文件，无构建）
 ```
 
+## 相关项目
+
+同系列的独立小工具，每个都能单独用：
+
+| 项目 | 干什么 |
+| --- | --- |
+| [localnet-kit](https://github.com/MJJ01282007/localnet-kit) | 局域网工具箱：网卡信息、发现、端口扫描、临时文件共享 |
+
+本项目的定位：自律记录 + 局域网面板（依赖 localnet-kit）。
+
 ## License
 
 MIT
