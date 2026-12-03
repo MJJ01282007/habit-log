@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e0f14">
+<title>自律记录</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0e0f14; --card:#171922; --card2:#1f222d; --line:#2a2e3c;
+  --tx:#eef0f6; --tx2:#8b90a4; --ac:#5b8dff; --ok:#22c07a; --bad:#ff5d6c; --warn:#f5a524;
+}
+html,body{margin:0;height:100%}
+body{
+  background:var(--bg); color:var(--tx);
+  font:15px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  padding-bottom:calc(72px + env(safe-area-inset-bottom));
+  overscroll-behavior:none;
+}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 0}
+h1{font-size:19px;margin:0 0 14px;font-weight:700;letter-spacing:.3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.muted{color:var(--tx2);font-size:13px}
+.big{font-size:34px;font-weight:700;letter-spacing:-.5px}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.stat{background:var(--card2);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:22px;font-weight:700;margin-bottom:2px}
+.stat span{font-size:12px;color:var(--tx2)}
+button{
+  border:0;border-radius:14px;font:inherit;font-weight:600;
+  padding:15px;width:100%;color:#fff;background:var(--ac);
+  transition:transform .12s ease,opacity .12s;
+}
+button:active{transform:scale(.97);opacity:.9}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--tx)}
+button.ok{background:var(--ok)}
+button.bad{background:var(--bad)}
+button.warn{background:linear-gradient(135deg,#f5a524,#e07b0b)}
+button:disabled{opacity:.4}
+nav{
+  position:fixed;left:0;right:0;bottom:0;display:flex;
+  background:rgba(14,15,20,.92);backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:20;
+}
+nav a{
+  flex:1;text-align:center;color:var(--tx2);text-decoration:none;
+  font-size:11px;padding:5px 0;line-height:1.4;
+}
+nav a b{display:block;font-size:19px;font-weight:400}
+nav a.on{color:var(--ac)}
+.pill{display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;background:var(--card2)}
+.ring{position:relative;width:100%;aspect-ratio:1;max-width:200px;margin:6px auto 10px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .t{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;font-variant-numeric:tabular-nums;
+}
+.ring .t b{font-size:32px;font-weight:700;line-height:1}
+.ring .t span{font-size:11px;color:var(--tx2);margin-top:5px}
+.pinrow{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;scrollbar-width:none;padding-bottom:2px}
+.pinrow::-webkit-scrollbar{display:none}
+.pinsm{position:relative;flex:0 0 84px;height:84px;border-radius:14px;overflow:hidden;background:var(--card2);box-shadow:0 0 0 2px #2f5bff44}
+.pinsm img{width:100%;height:100%;object-fit:cover;display:block}
+.pinsm span{position:absolute;left:0;right:0;bottom:0;padding:3px 5px;font-size:10.5px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pinsm:active{transform:scale(.95)}
+.pinsm .px{position:absolute;right:3px;top:3px;width:19px;height:19px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;font-size:13px;font-weight:400;line-height:19px;text-align:center;z-index:2}
+.pinsm .px:active{background:#d13438}
+.srch{width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px 14px;border-radius:13px;background:var(--card2);border:0;color:var(--tx);font-size:15px;-webkit-appearance:none}
+.srch::placeholder{color:#5a6070}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gal .p{background:var(--card2);border-radius:14px;overflow:hidden;position:relative}
+.gal .p img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+.gal .p span{font-size:10.5px;padding:14px 5px 4px}
+.gal .p .mn{width:22px;height:22px;font-size:13px;top:4px;right:4px}
+.gal .p span{position:absolute;left:0;right:0;bottom:0;padding:20px 8px 6px;font-size:12px;
+  background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.chart{display:flex;align-items:flex-end;gap:3px;height:110px;margin-top:10px}
+.chart i{flex:1;background:var(--ac);border-radius:2px;min-height:2px;opacity:.85}
+.bars{font-size:13px}
+.bars div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}
+.bars div:last-child{border:0}
+input,select{
+  background:var(--card2);border:1px solid var(--line);color:var(--tx);
+  border-radius:12px;padding:12px;font:inherit;width:100%
+}
+label{display:block;font-size:13px;color:var(--tx2);margin:12px 0 6px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:40;align-items:flex-end}
+.sheet.on{display:flex}
+.sheet>div{background:var(--card);border-radius:20px 20px 0 0;padding:18px;width:100%;
+  max-height:82vh;overflow:auto;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.pics img{width:100%;border-radius:12px;aspect-ratio:3/4;object-fit:cover}
+.center{text-align:center}
+.mt{margin-top:12px}
+
+.gal .p .mn{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;
+  background:rgba(0,0,0,.55);color:#fff;font-size:15px;font-weight:400;line-height:26px;
+  text-align:center;backdrop-filter:blur(6px)}
+.gal .p .vtag{position:absolute;top:8px;left:8px;font-size:11px;padding:2px 7px;border-radius:8px;
+  background:rgba(0,0,0,.6);color:#fff}
+.hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0 8px;margin-top:-10px}
+.hd h1{margin:0}
+button.mini{width:auto;padding:11px 17px;font-size:14px;border-radius:12px;background:var(--card2);
+  color:var(--tx);border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.thumb{position:relative;background:var(--card2);border-radius:10px;overflow:hidden;
+  aspect-ratio:1;display:block}
+.thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.thumb.sel{outline:3px solid var(--ac);outline-offset:-3px}
+.thumb .ck{position:absolute;top:5px;right:5px;width:20px;height:20px;border-radius:50%;
+  border:2px solid rgba(255,255,255,.85);background:rgba(0,0,0,.35);font-size:12px;
+  line-height:17px;text-align:center;color:#fff}
+.thumb.sel .ck{background:var(--ac);border-color:var(--ac)}
+.selbar{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));
+  background:rgba(23,25,34,.97);backdrop-filter:blur(14px);border-top:1px solid var(--line);
+  padding:10px 12px;display:flex;gap:8px;z-index:30}
+.selbar button{flex:1;padding:12px;font-size:14px;border-radius:12px}
+.selbar .cnt{flex:0 0 auto;padding:12px 4px;font-size:13px;color:var(--tx2);min-width:52px;text-align:center}
+.back{display:inline-flex;align-items:center;gap:6px;font-size:15px;color:var(--tx2);
+  padding:11px 18px 11px 14px;background:var(--card2);border:0;width:auto;border-radius:13px;
+  -webkit-tap-highlight-color:transparent}
+.back:active{transform:scale(.94);background:#262a36}
+.empty{text-align:center;color:var(--tx2);font-size:13.5px;padding:30px 10px}
+.flt{display:flex;gap:8px;margin:0 0 12px}
+.flt button{flex:1;padding:10px 0;font-size:13.5px;border-radius:11px;background:var(--card2);color:var(--tx2);border:0}
+.flt button.on{background:#2f5bff;color:#fff;font-weight:600}
+.vwx{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:24px;line-height:44px;text-align:center;z-index:5;border:0}
+
+/* 全屏查看器 */
+.vw{position:fixed;inset:0;background:#000;z-index:2000;display:none;
+  overflow:hidden;touch-action:pan-y}
+.vw.on{display:block}
+.vwtrack{display:flex;height:100%;transition:transform .28s cubic-bezier(.22,.82,.24,1);will-change:transform}
+.vwslide{flex:0 0 100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative}
+.vwslide img,.vwslide video{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.vwhd{position:absolute;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+  display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:14px;
+  background:linear-gradient(rgba(0,0,0,.55),transparent);transition:opacity .2s}
+.vwhd .nm{font-weight:600;max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vwhd .ct{color:rgba(255,255,255,.72);font-size:13px;margin-right:54px}
+.vwhd button{width:auto;background:rgba(255,255,255,.16);color:#fff;padding:12px 20px;
+  font-size:15px;border-radius:13px;
+  font-size:13px;border-radius:10px;border:0}
+.vwft{position:absolute;left:0;right:0;bottom:0;padding:10px 14px calc(14px + env(safe-area-inset-bottom));
+  display:flex;gap:8px;color:#fff;font-size:12.5px;background:linear-gradient(transparent,rgba(0,0,0,.6));
+  transition:opacity .2s}
+.vw.isvideo .vwft{display:none}
+.vw.isvideo .vwhd{background:linear-gradient(rgba(0,0,0,.55),transparent)}
+.vwft button{flex:1;background:rgba(255,255,255,.14);color:#fff;font-size:13.5px;
+  padding:11px;border-radius:12px;border:0}
+.vw.hide .vwhd,.vw.hide .vwft{opacity:0;pointer-events:none}
+.vwpick{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:2100;display:none;
+  align-items:center;justify-content:center;padding:20px}
+.vwpick.on{display:flex}
+.vwpick .bx{background:#1b1d26;border-radius:16px;width:100%;max-height:74vh;overflow:auto}
+.vwpick .bx h3{margin:0;padding:16px 16px 10px;font-size:15px}
+.vwpick .it{padding:13px 16px;border-top:1px solid var(--line);font-size:14px;display:flex;
+  justify-content:space-between}
+.vwpick .it span{color:var(--tx2);font-size:12.5px}
+
+/* 转盘 */
+.spinwrap{display:flex;flex-direction:column;align-items:center;gap:18px;padding:6px 0 10px}
+.dialbox{position:relative;width:min(84vw,320px);aspect-ratio:1;margin-top:14px}
+.dial{position:absolute;inset:0;border-radius:50%;
+  transition:transform 3.6s cubic-bezier(.16,.84,.22,1);
+  box-shadow:0 0 0 8px #1b1d26,0 0 0 9px #2a2d3a,0 18px 40px rgba(0,0,0,.55)}
+.diallbl{position:absolute;inset:0;pointer-events:none}
+.diallbl .lbl{position:absolute;left:50%;top:50%;font-size:12px;font-weight:700;color:#fff;
+  transform-origin:0 0;white-space:nowrap;pointer-events:none;
+  text-shadow:0 1px 4px rgba(0,0,0,.65)}
+.dialcore{position:absolute;left:50%;top:50%;z-index:4;width:24%;aspect-ratio:1;border-radius:50%;
+  transform:translate(-50%,-50%);background:#11131a;border:2px solid #2a2d3a;
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff}
+.needle{position:absolute;left:50%;top:-2px;z-index:5;transform:translateX(-50%);
+  width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;
+  border-top:20px solid #ff9f43;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+.spinres{width:100%;background:#1b1d26;border-radius:16px;padding:16px 16px;min-height:76px}
+.spinres .t1{font-size:15.5px;font-weight:700;margin-bottom:6px}
+.spinres .t2{font-size:13px;color:var(--tx2);line-height:1.75}
+.spinres .t3{font-size:12px;color:#5a6070;margin-top:8px}
+
+.bigcount{font-variant-numeric:tabular-nums}
+.altbox{margin-top:14px;padding:12px 14px;background:var(--card2);border-radius:12px}
+.altrow{padding:7px 0;font-size:14px;border-bottom:1px solid var(--line)}
+.altrow:last-child{border-bottom:0}
+.heatwrap{overflow-x:auto;margin-top:6px}
+.heat .hh{font-size:9px;color:var(--tx2);text-align:center;line-height:14px}
+.heat .hd2{font-size:10px;color:var(--tx2);display:flex;align-items:center;justify-content:center}
+.heat .hc{min-width:11px}
+.rrow{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:13.5px}
+.rrow > span:first-child{flex:0 0 76px;color:var(--tx2)}
+.rbar{flex:1;height:7px;background:#262a36;border-radius:4px;overflow:hidden}
+.rbar i{display:block;height:100%;background:var(--grad);border-radius:4px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<nav>
+  <a data-v="home" class="on"><b>◉</b>今天</a>
+  <a data-v="stats"><b>◫</b>统计</a>
+  <a data-v="gal"><b>▦</b>图库</a>
+  <a data-v="spin"><b>◎</b>转盘</a>
+  <a data-v="heat"><b>◫</b>规律</a>
+  <a data-v="set"><b>≡</b>设置</a>
+</nav>
+<div class="sheet" id="sheet"><div id="sheetBody"></div></div>
+<div class="vw" id="vw">
+  <div class="vwtrack" id="vwTrack"></div>
+  <button class="vwx" id="vwX">×</button><div class="vwhd"><button id="vwBack">‹ 图库</button><div class="nm" id="vwName"></div><div class="ct" id="vwCt"></div></div>
+  <div class="vwft" id="vwFt"></div>
+</div>
+<div class="vwpick" id="vwPick"><div class="bx" id="vwPickBody"></div></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const api = async (p, o) => {
+  const r = await fetch(p, o);
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { j.need_login = true; throw j; }
+  return j;
+};
+const post = (p, b) => api(p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b || {}) });
+let V = 'home', ST = null, TIMER = null;
+
+function fmt(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  return h > 0 ? `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`
+               : `${m}:${String(s).padStart(2,'0')}`;
+}
+
+async function loadStatus() { ST = await api('/api/status'); }
+
+function ring(pct, big, sub) {
+  const R = 54, C = 2 * Math.PI * R;
+  const d = c => `<svg viewBox="0 0 120 120">
+    <circle cx="60" cy="60" r="${R}" fill="none" stroke="#252935" stroke-width="9"/>
+    <circle cx="60" cy="60" r="${R}" fill="none" stroke="url(#g)" stroke-width="9"
+      stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - Math.min(1, Math.max(0, pct)))}"/>
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5b8dff"/><stop offset="1" stop-color="#2642d6"/>
+    </linearGradient></defs></svg>
+    <div class="t"><b>${big}</b><span>${sub}</span></div>`;
+  const w = el('div', 'ring', d(pct));
+  return w;
+}
+
+async function viewHome() {
+  await loadStatus();
+  const t = ST.today, c = ST.cool, m = $('#app');
+  m.innerHTML = '';
+  m.appendChild(el('h1', null, '今天'));
+
+  const cd = el('div', 'card');
+  cd.appendChild(ring(c.active ? (1 - c.left / c.total) : 1,
+    c.active ? fmt(c.left) : '可自由',
+    c.active ? '冷却中' : (ST.streak > 0 ? `已节制 ${ST.streak} 天` : '还没记录')));
+  const tip = el('div', 'center muted', c.active
+    ? '冷却结束前先别开始。这段时间去干点别的。'
+    : '有冲动了就点下面那个按钮，先记一笔。');
+  cd.appendChild(tip);
+  if (c.active) {
+    const b1 = el('button', 'ghost mt', '我忍住了');
+    b1.onclick = () => resist();
+    cd.appendChild(b1);
+  }
+  m.appendChild(cd);
+
+  const s = el('div', 'card');
+  const r = el('div', 'row');
+  r.appendChild(el('div', 'stat', `<b>${t.want}</b><span>今天动了念头</span>`));
+  r.appendChild(el('div', 'stat', `<b>${t.resist}</b><span>忍住了</span>`));
+  r.appendChild(el('div', 'stat', `<b>${t.done}</b><span>没忍住</span>`));
+  s.appendChild(r);
+  if (t.rate !== null) {
+    s.appendChild(el('div', 'center muted mt', `今天控制率 <b style="color:var(--ok)">${t.rate}%</b>`));
+  }
+  m.appendChild(s);
+
+  const b = el('button', 'warn', '我有点想');
+  b.onclick = () => want();
+  m.appendChild(b);
+  const b2 = el('button', 'ghost mt', '已经发生了');
+  b2.onclick = () => done();
+  m.appendChild(b2);
+}
+
+function timerTick() {
+  if (!ST || !ST.cool.active) { clearInterval(TIMER); TIMER = null; return; }
+  ST.cool.left -= 1;
+  if (ST.cool.left <= 0) { clearInterval(TIMER); TIMER = null; viewHome(); return; }
+  const b = document.querySelector('.ring .t b');
+  if (b) b.textContent = fmt(ST.cool.left);
+  const c = document.querySelector('.ring svg circle:nth-child(2)');
+  if (c) {
+    const R = 54, C = 2 * Math.PI * R;
+    c.setAttribute('stroke-dashoffset', C * (1 - (1 - ST.cool.left / ST.cool.total)));
+  }
+}
+
+async function want() {
+  await post('/api/want', {});
+  await loadStatus();
+  openCool();
+}
+
+async function openCool() {
+  const b = $('#sheetBody');
+  b.innerHTML = '';
+  b.appendChild(el('h1', null, '先等十分钟'));
+  b.appendChild(el('div', 'muted', '这十分钟别急着做决定。看完这些，再选。'));
+  const pics = await api('/api/random?n=10');
+  if (pics.ok && pics.pics.length) {
+    const g = el('div', 'pics');
+    pics.pics.forEach(p => { const i = el('img'); i.src = p; i.loading = 'lazy'; g.appendChild(i); });
+    b.appendChild(g);
+  } else if (pics.empty) {
+    b.appendChild(el('div', 'muted mt',
+      '还没有标记安全图。在图库里多选几张点「标为安全」，'
+      + '下次就能抽到它们。'));
+  } else {
+    b.appendChild(el('div', 'muted mt', '图库还没设（设置里填目录）'));
+  }
+  const cd = ST.cool;
+  const box = el('div', 'center mt');
+  const big = el('div', 'big', cd.active ? fmt(cd.left) : '0:00');
+  box.appendChild(big);
+  box.appendChild(el('div', 'muted', '倒计时结束再决定'));
+  b.appendChild(box);
+  const t = setInterval(() => {
+    if (!cd.active) return;
+    cd.left -= 1;
+    if (cd.left <= 0) { clearInterval(t); big.textContent = '时间到'; return; }
+    big.textContent = fmt(cd.left);
+  }, 1000);
+  const b1 = el('button', 'ok mt', '我忍住了');
+  b1.onclick = () => { clearInterval(t); closeSheet(); resist(); };
+  const b2 = el('button', 'bad mt', '没忍住');
+  b2.onclick = () => { clearInterval(t); closeSheet(); done(); };
+  b.appendChild(b1); b.appendChild(b2);
+  $('#sheet').classList.add('on');
+}
+
+function closeSheet() { $('#sheet').classList.remove('on'); }
+
+async function resist() {
+  await post('/api/resist');
+  if (TIMER) { clearInterval(TIMER); TIMER = null; }
+  await viewHome();
+  toast('记下了。这一笔算你赢。');
+}
+
+async function done() {
+  if (TIMER) { clearInterval(TIMER); TIMER = null; }
+  closeSheet();
+  holdThenDone();
+}
+
+// 30 秒缓冲：倒数期间可以取消
+function holdThenDone() {
+  const secs = (ST.cfg && ST.cfg.hold_sec) || 30;
+  let left = secs;
+  const body = el('div');
+  body.appendChild(el('div', 'muted', '再想一遍。'));
+  const big = el('div', 'bigcount', String(left));
+  big.style.cssText = 'font-size:56px;font-weight:700;text-align:center;margin:18px 0 6px;letter-spacing:2px';
+  body.appendChild(big);
+  body.appendChild(el('div', 'muted', '秒后才会开图库。现在关掉还来得及。'));
+  const alts = ((ST.cfg && ST.cfg.alts) || '').split('|').filter(Boolean);
+  if (alts.length) {
+    const box = el('div', 'altbox');
+    box.appendChild(el('div', 'muted', '要不先试试这些：'));
+    alts.slice(0, 5).forEach(a => {
+      const r = el('div', 'altrow', a);
+      box.appendChild(r);
+    });
+    body.appendChild(box);
+  }
+  openSheet('再等一下', body, [
+    { t: '算了，我不看了', f: () => { clearInterval(h); closeSheet(); } },
+    { t: '已经发生了', f: () => { clearInterval(h); closeSheet(); realDone(); } }
+  ]);
+  const h = setInterval(() => {
+    left--;
+    big.textContent = String(Math.max(0, left));
+    if (left <= 0) {
+      clearInterval(h);
+      closeSheet();
+      realDone();
+    }
+  }, 1000);
+}
+
+async function realDone() {
+  try {
+    await post('/api/done');
+  } catch (e) {
+    toast('记录失败：' + (e && e.msg ? e.msg : e));
+    return;
+  }
+  await loadStatus();
+  setNav('gal');
+  // 原因选择延后弹，别挡住刚打开的图库
+  setTimeout(() => { try { askReason(); } catch (e) {} }, 700);
+}
+
+// 事后原因
+function askReason() {
+  const opts = ['无聊', '熬夜', '压力大', '看到某张图', '睡不着', '说不清'];
+  const body = el('div');
+  body.appendChild(el('div', 'muted', '这次是什么触发的？点一个就行。'));
+  opts.forEach(o => {
+    const b = el('button', 'mini', o);
+    b.style.cssText = 'width:100%;margin:6px 0';
+    b.onclick = async () => {
+      await post('/api/reason', { reason: o, watch_sec: 0 });
+      closeSheet();
+      toast('记下了');
+    };
+    body.appendChild(b);
+  });
+  openSheet('为什么这次没忍住', body, [{ t: '不想说', f: () => closeSheet() }]);
+}
+
+async function viewStats() {
+  const d = await api('/api/stats?days=30');
+  const m = $('#app');
+  m.innerHTML = '';
+  m.appendChild(el('h1', null, '最近 30 天'));
+  const c = el('div', 'card');
+  const r = el('div', 'row');
+  r.appendChild(el('div', 'stat', `<b>${d.rate === null ? '—' : d.rate + '%'}</b><span>控制率</span>`));
+  r.appendChild(el('div', 'stat', `<b>${d.resist}</b><span>忍住</span>`));
+  r.appendChild(el('div', 'stat', `<b>${d.done}</b><span>没忍</span>`));
+  c.appendChild(r);
+  const mx = Math.max(1, ...d.series.map(x => x.want));
+  const ch = el('div', 'chart');
+  d.series.forEach(x => {
+    const i = el('i');
+    if (!x.want) {
+      i.style.height = '4px';
+      i.style.background = '#262a36';
+      i.style.borderRadius = '2px';
+    } else {
+      i.style.height = 'calc(' + (x.want / mx * 88) + '% + 4px)';
+      i.style.background = x.done ? 'var(--bad)' : (x.resist ? 'var(--ok)' : 'var(--ac)');
+    }
+    i.title = `${x.d}　想${x.want} 忍${x.resist} 没忍${x.done}`;
+    ch.appendChild(i);
+  });
+  c.appendChild(ch);
+  c.appendChild(el('div', 'muted', '每根柱子是一天的「动了念头」次数，红=当天没忍住'));
+  m.appendChild(c);
+
+  const c2 = el('div', 'card');
+  c2.appendChild(el('h1', null, '破戒间隔'));
+  if (d.gaps.length) {
+    const bars = el('div', 'bars');
+    bars.appendChild(el('div', null, `<span>中位间隔</span><b>${Math.floor(d.median_gap_min / 60)} 小时 ${d.median_gap_min % 60} 分</b>`));
+    bars.appendChild(el('div', null, `<span>样本</span><b>${d.gaps.length} 次</b>`));
+    bars.appendChild(el('div', null, `<span>最长</span><b>${Math.floor(Math.max(...d.gaps) / 60)} 小时</b>`));
+    c2.appendChild(bars);
+  } else {
+    c2.appendChild(el('div', 'muted', '还没有两次以上的记录'));
+  }
+  m.appendChild(c2);
+}
+
+
+
+
+/* ==================== 上传 ==================== */
+let _upInput = null;
+
+function _ensureInput() {
+  if (_upInput) return _upInput;
+  const inp = el('input');
+  inp.type = 'file';
+  inp.multiple = true;
+  inp.accept = 'image/*,video/*';
+  inp.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
+  inp.onchange = () => doUpload(inp.files, inp._mode || 'smart', inp._to || '');
+  document.body.appendChild(inp);
+  _upInput = inp;
+  return inp;
+}
+
+async function pickUpload() {
+  const v = await askMenu('上传到哪', [
+    { t: '智能归类（自动认人脸）', v: 'smart' },
+    { t: '手动归档到某张卡', v: 'manual' },
+  ]);
+  if (!v) return;
+  let to = '';
+  if (v === 'manual') {
+    const ps = GAL.people.filter(p => !p.special);
+    if (!ps.length) return toast('先建一个卡片');
+    to = await askMenu('存到哪张卡', ps.slice(0, 14).map(p => ({ t: p.label, v: p.name })));
+    if (!to) return;
+  }
+  const inp = _ensureInput();
+  inp._mode = v;
+  inp._to = to;
+  inp.value = '';
+  inp.click();
+}
+
+async function doUpload(files, mode, to) {
+  if (!files || !files.length) return;
+  toast('上传中 0 / ' + files.length);
+  const fd = new FormData();
+  for (const f of files) fd.append('files', f, f.name);
+  fd.append('mode', mode);
+  fd.append('to', to);
+  try {
+    const r = await fetch('/api/upload', { method: 'POST', body: fd, credentials: 'same-origin' });
+    const j = await r.json();
+    if (!r.ok || !j.ok) return toast(j.msg || '上传失败');
+    toast('上传了 ' + j.n + ' 个' + (mode === 'smart' ? '，正在智能归类…' : ''));
+    setTimeout(() => { if (ST.nav === 'gal') viewGal(); }, mode === 'smart' ? 2500 : 600);
+  } catch (e) {
+    toast('上传出错');
+  }
+}
+
+
+
+/* ==================== 转盘 ==================== */
+const SPIN = {
+  items: [
+    { n: '速通', d: '不设预期，上手就干，完就收' },
+    { n: '慢炖', d: '把时间拉长，前戏多一点，别急着结束' },
+    { n: '沉浸式', d: '关灯、戴耳机，不碰手机只顾感受' },
+    { n: '硬憋', d: '到快要不行了再停 30 秒，重复三次' },
+    { n: '中断流', d: '中途停下来喝口水，回来再继续' },
+    { n: '全屏影院', d: '就着一个片段一次看完，不切换' },
+    { n: '极简', d: '不看任何东西，闭眼凭想象' },
+    { n: '野路子', d: '今天不讲章法，怎么顺手怎么来' },
+  ],
+  rot: 0, idx: -1, busy: false,
+};
+
+
+async function renderHeat() {
+  const m = $('#app');
+  m.innerHTML = '';
+  const hd = el('div', 'hd');
+  hd.appendChild(el('h1', null, '规律'));
+  m.appendChild(hd);
+
+  const r = await api('/api/hourly?days=60');
+  if (!r.ok) { m.appendChild(el('div', 'empty', '读不到')); return; }
+  const W = ['日', '一', '二', '三', '四', '五', '六'];
+  let mx = 1;
+  r.want.forEach(row => row.forEach(v => { if (v > mx) mx = v; }));
+
+  const wrap = el('div', 'heatwrap');
+  const tbl = el('div', 'heat');
+  tbl.style.cssText = 'display:grid;grid-template-columns:22px repeat(24,1fr);gap:2px';
+  tbl.appendChild(el('div', '', ''));
+  for (let h = 0; h < 24; h++) {
+    const c = el('div', 'hh', h % 3 === 0 ? String(h) : '');
+    tbl.appendChild(c);
+  }
+  for (let d = 0; d < 7; d++) {
+    tbl.appendChild(el('div', 'hd2', W[d]));
+    for (let h = 0; h < 24; h++) {
+      const v = r.want[d][h];
+      const bad = r.done[d][h];
+      const cell = el('div', 'hc');
+      const a = v / mx;
+      cell.style.cssText = 'aspect-ratio:1;border-radius:3px;background:' +
+        (v ? `rgba(47,91,255,${0.15 + a * 0.85})` : '#1b1d26') +
+        (bad ? ';box-shadow:inset 0 0 0 1.5px #d13438' : '');
+      cell.title = W[d] + ' ' + h + '点　冲动' + v + ' 破戒' + bad;
+      tbl.appendChild(cell);
+    }
+  }
+  wrap.appendChild(tbl);
+  m.appendChild(wrap);
+  m.appendChild(el('div', 'muted mt', '蓝越深＝冲动越多；红框＝当天这个点破过戒。'));
+
+  const rs = await api('/api/reasons?days=90');
+  if (rs.ok && rs.items.length) {
+    const box = el('div', 'card mt');
+    box.appendChild(el('div', 'v8sect', '触发原因'));
+    const tot = rs.items.reduce((a, b) => a + b.n, 0);
+    rs.items.forEach(it => {
+      const row = el('div', 'rrow');
+      row.appendChild(el('span', null, it.reason));
+      const bar = el('div', 'rbar');
+      const i = el('i');
+      i.style.width = Math.round(it.n / tot * 100) + '%';
+      bar.appendChild(i);
+      row.appendChild(bar);
+      row.appendChild(el('span', 'muted', String(it.n)));
+      box.appendChild(row);
+    });
+    m.appendChild(box);
+  }
+}
+
+function renderSpin() {
+  const m = $('#app');
+  m.innerHTML = '';
+  m.appendChild(el('div', 'hd', '<h1>转盘</h1>'));
+  const w = el('div', 'spinwrap');
+
+  const box = el('div', 'dialbox');
+  const d = el('div', 'dial');
+  d.id = 'dial';
+  const n = SPIN.items.length;
+  const seg = 360 / n;
+  const cols = ['#2f5bff', '#7a3bff', '#c8294f', '#e07b1e', '#1f9d63', '#0f8fbf', '#8a5a2b', '#43485c'];
+  const g = SPIN.items.map((it, k) => cols[k] + ' ' + (k * seg) + 'deg ' + ((k + 1) * seg) + 'deg').join(',');
+  d.style.background = 'conic-gradient(' + g + ')';
+  box.appendChild(d);
+
+  const lw = el('div', 'diallbl');
+  SPIN.items.forEach((it, k) => {
+    const a = k * seg + seg / 2;
+    const lb = el('div', 'lbl', it.n);
+    lb.style.transform = 'translate(-50%,-50%) rotate(' + (a - 90) + 'deg) translate(58px) rotate(' + (-(a - 90)) + 'deg)';
+    lw.appendChild(lb);
+  });
+  box.appendChild(lw);
+
+  const core = el('div', 'dialcore', '\u8f6c');
+  box.appendChild(core);
+  box.appendChild(el('div', 'needle'));
+  w.appendChild(box);
+
+  const res = el('div', 'spinres');
+  res.id = 'spinRes';
+  res.innerHTML = '<div class="t2">点下面那个按钮，今天怎么来它说了算。</div>';
+  w.appendChild(res);
+
+  const b = el('button', 'big', '转一下');
+  b.style.width = '100%';
+  b.onclick = () => doSpin();
+  w.appendChild(b);
+  m.appendChild(w);
+}
+
+function doSpin() {
+  if (SPIN.busy) return;
+  SPIN.busy = true;
+  const d = $('#dial');
+  const n = SPIN.items.length;
+  const seg = 360 / n;
+  let k = Math.floor(Math.random() * n);
+  if (n > 1 && k === SPIN.idx) k = (k + 1 + Math.floor(Math.random() * (n - 1))) % n;
+  // 让第 k 段中心对准指针（顶部 = -90deg）
+  const target = 360 * 5 + (360 - (k * seg + seg / 2));
+  SPIN.rot += target;
+  d.style.transform = 'rotate(' + SPIN.rot + 'deg)';
+  const lw = document.querySelector('.diallbl');
+  if (lw) lw.style.opacity = '0.35';
+  setTimeout(() => { if (lw) lw.style.opacity = '1'; }, 3600);
+  const res = $('#spinRes');
+  res.innerHTML = '<div class="t2">转着…</div>';
+  setTimeout(() => {
+    SPIN.idx = k;
+    const it = SPIN.items[k];
+    const sec = Math.floor(Math.random() * 30) + 10;
+    res.innerHTML = '<div class="t1">' + it.n + '</div><div class="t2">' + it.d +
+      '</div><div class="t3">建议时长 ' + sec + ' 分钟内收工</div>';
+    SPIN.busy = false;
+  }, 3700);
+}
+
+/* ==================== 全屏查看器 ==================== */
+const VW = { files: [], i: 0, person: '', open: false };
+
+function vwRender() {
+  const tr = $('#vwTrack');
+  tr.innerHTML = '';
+  VW.files.forEach((f, k) => {
+    const sl = el('div', 'vwslide');
+    if (f.video) {
+      const v = el('video');
+      v.src = f.url; v.controls = true; v.playsInline = true;
+      if (k !== VW.i) v.preload = 'none';
+      sl.appendChild(v);
+    } else {
+      const im = el('img');
+      im.src = f.url; im.draggable = false;
+      sl.appendChild(im);
+    }
+    tr.appendChild(sl);
+  });
+  vwGo(VW.i, false);
+  const _vw = $('#vw');
+  if (_vw) _vw.classList.toggle('isvideo', !!(VW.files[VW.i] && VW.files[VW.i].video));
+  $('#vwName').textContent = VW.person;
+  $('#vwCt').textContent = (VW.i + 1) + ' / ' + VW.files.length;
+  const _vw2 = $('#vw');
+  if (_vw2) _vw2.classList.toggle('isvideo', !!(VW.files[VW.i] && VW.files[VW.i].video));
+  $('#vwFt').innerHTML = '';
+  const bMv = el('button', null, '移走');
+  bMv.onclick = async () => {
+    const others = GAL.people.filter(p => p.name !== VW.person);
+    if (!others.length) return toast('没有别的卡片');
+    const v = await askMenu('移到哪张卡', others.slice(0, 12).map(p => ({ t: p.label, v: p.name })));
+    if (!v) return;
+    const f = VW.files[VW.i];
+    const r = await post('/api/files/move', { files: [{ person: VW.person, fn: f.fn }], to: v });
+    if (!r.ok) return toast(r.msg || '移不了');
+    toast('移好了');
+    VW.files.splice(VW.i, 1);
+    if (!VW.files.length) return vwClose();
+    if (VW.i >= VW.files.length) VW.i = VW.files.length - 1;
+    vwRender();
+  };
+  const bSw = el('button', null, '换相册');
+  bSw.onclick = () => {
+    const b = $('#vwPickBody');
+    b.innerHTML = '';
+    b.appendChild(el('h3', null, '跳到哪个相册'));
+    GAL.people.forEach(p => {
+      const it = el('div', 'it', p.label + '<span>' + p.n + '</span>');
+      it.onclick = async () => {
+        $('#vwPick').classList.remove('on');
+        const d = await api('/api/person?name=' + encodeURIComponent(p.name));
+        if (!d.ok) return toast(d.msg || '打不开');
+        VW.person = p.name; VW.files = d.files; VW.i = 0;
+        vwRender();
+      };
+      b.appendChild(it);
+    });
+    $('#vwPick').classList.add('on');
+  };
+  $('#vwFt').appendChild(bMv);
+  $('#vwFt').appendChild(bSw);
+}
+
+function vwGo(i, anim) {
+  document.querySelectorAll('.vwslide img.zoomed').forEach(x => x.classList.remove('zoomed'));
+  VW.i = Math.max(0, Math.min(i, VW.files.length - 1));
+  const tr = $('#vwTrack');
+  if (!anim) tr.style.transition = 'none';
+  tr.style.transform = 'translateX(' + (-VW.i * 100) + '%)';
+  if (!anim) requestAnimationFrame(() => { tr.style.transition = ''; });
+  $('#vwCt').textContent = (VW.i + 1) + ' / ' + VW.files.length;
+  const _vw2 = $('#vw');
+  if (_vw2) _vw2.classList.toggle('isvideo', !!(VW.files[VW.i] && VW.files[VW.i].video));
+  const vs = tr.querySelectorAll('video');
+  vs.forEach((v, k) => { if (k !== VW.i) { try { v.pause(); } catch (e) {} } });
+}
+
+function openViewer(files, idx, person) {
+  VW.files = files.slice(); VW.i = idx; VW.person = person; VW.open = true;
+  $('#vw').classList.add('on');
+  vwRender();
+}
+
+function vwClose() {
+  VW.open = false;
+  $('#vw').classList.remove('on');
+  const vs = $('#vwTrack').querySelectorAll('video');
+  vs.forEach(v => { try { v.pause(); } catch (e) {} });
+  $('#vwTrack').innerHTML = '';
+}
+
+$('#vwBack').onclick = () => vwClose();
+$('#vwPick').onclick = e => { if (e.target.id === 'vwPick') $('#vwPick').classList.remove('on'); };
+
+/* 滑动手势 */
+(function () {
+  const vw = $('#vw');
+  let sx = 0, sy = 0, dx = 0, active = false, moved = false;
+  let pinch0 = 0, zoomed = false;
+  vw.addEventListener('touchstart', e => {
+    if (e.touches.length === 2) {
+      pinch0 = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY);
+      active = false;
+      return;
+    }
+    if (e.touches.length !== 1) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+    dx = 0; active = !zoomed; moved = false;
+    $('#vwTrack').style.transition = 'none';
+  }, { passive: true });
+
+  vw.addEventListener('touchmove', e => {
+    if (e.touches.length === 2 && pinch0) {
+      const d = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY);
+      const cur = document.querySelectorAll('.vwslide img')[VW.i];
+      if (cur) {
+        if (d > pinch0 * 1.25) { cur.classList.add('zoomed'); zoomed = true; }
+        if (d < pinch0 * 0.8) { cur.classList.remove('zoomed'); zoomed = false; }
+      }
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  /* 双击还原 */
+  vw.addEventListener('dblclick', () => {
+    const cur = document.querySelectorAll('.vwslide img')[VW.i];
+    if (cur) { cur.classList.toggle('zoomed'); zoomed = cur.classList.contains('zoomed'); }
+  });
+  vw.addEventListener('touchmove', e => {
+    if (!active || e.touches.length !== 1) return;
+    dx = e.touches[0].clientX - sx;
+    const dy = e.touches[0].clientY - sy;
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8) moved = true;
+    if (moved) {
+      const base = -VW.i * 100;
+      const pct = (dx / vw.clientWidth) * 100;
+      $('#vwTrack').style.transform = 'translateX(calc(' + base + '% + ' + dx + 'px))';
+    }
+  }, { passive: true });
+  vw.addEventListener('touchend', e => {
+    if (!active) return;
+    active = false;
+    $('#vwTrack').style.transition = '';
+    if (moved && Math.abs(dx) > 60) {
+      if (dx < 0 && VW.i < VW.files.length - 1) return vwGo(VW.i + 1, true);
+      if (dx > 0 && VW.i > 0) return vwGo(VW.i - 1, true);
+    }
+    if (!moved) { vw.classList.toggle('hide'); }
+    vwGo(VW.i, true);
+  }, { passive: true });
+  /* 桌面/无触屏：左右键 */
+  document.addEventListener('keydown', e => {
+    if (!VW.open) return;
+    if (e.key === 'ArrowLeft') vwGo(VW.i - 1, true);
+    if (e.key === 'ArrowRight') vwGo(VW.i + 1, true);
+    if (e.key === 'Escape') vwClose();
+  });
+})();
+
+const GAL = { people: [], cur: '', files: [], sel: new Set(), pick: false, show: 60 };
+const GAL_PAGE = 60;
+let GAL_Q = '';
+
+function askText(title, def) {
+  return new Promise(res => {
+    const b = $('#sheetBody'); b.innerHTML = '';
+    b.appendChild(el('h1', null, title));
+    const i = el('input'); i.value = def || ''; i.style.marginTop = '14px';
+    b.appendChild(i);
+    const ok1 = el('button', 'mt', '确定');
+    ok1.onclick = () => { closeSheet(); res(i.value.trim()); };
+    const no = el('button', 'ghost mt', '取消');
+    no.onclick = () => { closeSheet(); res(null); };
+    b.appendChild(ok1); b.appendChild(no);
+    $('#sheet').classList.add('on');
+    setTimeout(() => { try { i.focus(); } catch (e) {} }, 120);
+  });
+}
+
+function askMenu(title, items) {
+  return new Promise(res => {
+    const b = $('#sheetBody'); b.innerHTML = '';
+    b.appendChild(el('h1', null, title));
+    items.forEach(it => {
+      const btn = el('button', it.cls || 'ghost mt', it.t);
+      btn.onclick = () => { closeSheet(); res(it.v); };
+      b.appendChild(btn);
+    });
+    const no = el('button', 'ghost mt', '取消');
+    no.onclick = () => { closeSheet(); res(null); };
+    b.appendChild(no);
+    $('#sheet').classList.add('on');
+  });
+}
+
+let GAL_SCROLL = 0;
+let NAV_DEPTH = 0;
+
+function pushNav(state) {
+  try { history.pushState(state, ''); } catch (e) {}
+}
+
+let GAL_FILTER = 'all';
+
+async function viewGal() {
+  const restoreY = GAL_SCROLL;
+  GAL_SCROLL = 0;
+  const g = await api('/api/gallery');
+  let rows = g.people || [];
+  if (GAL_FILTER === 'safe') rows = rows.filter(p => p.name === '_\u5b89\u5168');
+  else if (GAL_FILTER === 'video') rows = rows.filter(p => (p.nv || 0) > 0);
+  g.people = rows;
+  const m = $('#app');
+  m.innerHTML = '';
+  const hd = el('div', 'hd');
+  hd.appendChild(el('h1', null, '图库'));
+  const bup = el('button', 'mini', '↑ 上传');
+  bup.onclick = () => pickUpload();
+  hd.appendChild(bup);
+  const bnew = el('button', 'mini', '＋ 新建');
+  bnew.onclick = async () => {
+    const n = await askText('新建一张卡片', '');
+    if (!n) return;
+    const r = await post('/api/person/new', { name: n });
+    if (!r.ok) return toast(r.msg || '建不了');
+    toast('建好了');
+    viewGal();
+  };
+  hd.appendChild(bnew);
+  m.appendChild(hd);
+
+  // 开放倒计时条
+  if (ST.gal_open && ST.gal_left > 0) {
+    const bar = el('div', 'galbar');
+    bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;'
+      + 'background:#1b1f2b;border:1px solid #2a3142;border-radius:13px;'
+      + 'padding:11px 14px;margin:0 0 12px;font-size:13px';
+    const txt = el('span', null, '');
+    const fmt = (sec) => {
+      const m = Math.floor(sec / 60), s2 = sec % 60;
+      return m + ' 分 ' + (s2 < 10 ? '0' : '') + s2 + ' 秒';
+    };
+    txt.textContent = '还能看 ' + fmt(ST.gal_left);
+    bar.appendChild(txt);
+    const bc = el('button', 'mini', '看完了，关上');
+    bc.style.cssText = 'width:auto;padding:8px 14px;font-size:13px';
+    bc.onclick = async () => {
+      await post('/api/close', {});
+      await loadStatus();
+      toast('关上了');
+      viewGal();
+    };
+    bar.appendChild(bc);
+    m.appendChild(bar);
+
+    let left = ST.gal_left;
+    const t = setInterval(() => {
+      left--;
+      if (left <= 0) {
+        clearInterval(t);
+        txt.textContent = '时间到，已收回';
+        setTimeout(() => { loadStatus().then(() => viewGal()); }, 900);
+        return;
+      }
+      txt.textContent = '还能看 ' + fmt(left);
+    }, 1000);
+  }
+
+  if (!g.ok) {
+    const c = el('div', 'card locked');
+    c.style.textAlign = 'center';
+    c.style.padding = '40px 20px';
+    c.appendChild(el('div', null, '\u{1F512}'));
+    const t1 = el('div', null, g.locked ? '图库锁着' : '打不开');
+    t1.style.cssText = 'font-size:17px;font-weight:600;margin-top:10px';
+    c.appendChild(t1);
+    const t2 = el('div', 'muted', g.locked ? '想看图，先在今天页点「我有点想」' : (g.msg || ''));
+    t2.style.marginTop = '8px';
+    c.appendChild(t2);
+    m.appendChild(c);
+    ST = await api('/api/status');
+    if (ST.gal_open) {
+      const b = el('button', null, '现在可以看了，刷新');
+      b.onclick = () => viewGal();
+      m.appendChild(b);
+    }
+    return;
+  }
+  GAL.people = g.people;
+  if (!g.people.length) {
+    m.appendChild(el('div', 'card muted', '这个目录里还没有人物卡片'));
+    return;
+  }
+  const sb = el('input', 'srch');
+  sb.type = 'search';
+  sb.placeholder = '\u641c\u4eba\u540d';
+  sb.value = GAL_Q;
+  sb.oninput = () => {
+    GAL_Q = sb.value.trim().toLowerCase();
+    const list = box.querySelectorAll('.p');
+    let hit = 0;
+    list.forEach(w => {
+      const nm = (w.getAttribute('data-nm') || '');
+      const ok = !GAL_Q || nm.indexOf(GAL_Q) >= 0;
+      w.style.display = ok ? '' : 'none';
+      if (ok) hit++;
+    });
+    cnt.textContent = GAL_Q ? `${hit} / ${g.people.length}` : '';
+  };
+  m.appendChild(sb);
+  const cnt = el('div', 'muted');
+  cnt.style.margin = '0 0 8px 2px';
+  m.appendChild(cnt);
+
+  const pinned = g.people.filter(p => p.pinned);
+  if (pinned.length) {
+    const proll = el('div', 'pinrow');
+    pinned.forEach(p => {
+      const c = el('div', 'pinsm');
+      if (p.cover) {
+        const i = el('img'); i.src = p.cover; i.loading = 'lazy';
+        c.appendChild(i);
+      }
+      const x = el('b', 'px', '\u00d7');
+      x.onclick = async (ev) => {
+        ev.stopPropagation();
+        await post('/api/person/pin', { name: p.name, pin: false });
+        toast('取消了');
+        viewGal();
+      };
+      c.appendChild(x);
+      c.appendChild(el('span', null, p.label));
+      c.onclick = () => viewPerson(p.name);
+      proll.appendChild(c);
+    });
+    m.appendChild(proll);
+  }
+
+  const flt = el('div', 'flt');
+  [['all', '\u5168\u90e8'], ['video', '\u89c6\u9891'], ['safe', '\u5b89\u5168\u56fe']].forEach(([k, t]) => {
+    const b = el('button', GAL_FILTER === k ? 'on' : '', t);
+    b.onclick = () => {
+      if (k === 'video') { viewVideos(); return; }
+      GAL_FILTER = k; GAL_SCROLL = 0; viewGal();
+    };
+    flt.appendChild(b);
+  });
+  m.appendChild(flt);
+  const box = el('div', 'gal');
+  g.people.forEach(p => {
+    if (p.pinned) return;
+    const w = el('div', 'p');
+    w.setAttribute('data-nm', (p.label + ' ' + p.name).toLowerCase());
+    if (p.cover) {
+      const i = el('img'); i.src = p.cover; i.loading = 'lazy';
+      w.appendChild(i);
+    } else {
+      w.appendChild(el('div', 'empty', '空'));
+    }
+    if (p.nv) w.appendChild(el('div', 'vtag', '▶ ' + p.nv));
+    w.appendChild(el('span', null, `${p.label}　${p.n}`));
+    const mn = el('b', 'mn', '⋯');
+    mn.onclick = async e => {
+      e.stopPropagation();
+      const v = await askMenu(p.label, [
+        { t: p.pinned ? '取消置顶' : '置顶到顶部', v: 'pin' },
+        { t: '不感兴趣（隐藏）', v: 'hide' },
+        { t: '合并到别的卡', v: 'merge' },
+        { t: '改名', v: 'rename' },
+        { t: '删掉这张卡', v: 'del', cls: 'bad mt' }
+      ]);
+      if (v === 'pin') {
+        const r = await post('/api/person/pin', { name: p.name, pin: !p.pinned });
+        if (!r.ok) return toast(r.msg || '弄不了');
+        toast(p.pinned ? '取消置顶了' : `置顶了（最多 ${r.max} 张）`);
+        viewGal();
+        return;
+      }
+      if (v === 'merge') {
+        const others = GAL.people.filter(x => x.name !== p.name && !x.special);
+        if (!others.length) return toast('没有别的卡');
+        const to = await askMenu('并到哪张卡', others.slice(0, 14).map(x => ({ t: x.label + '（' + x.n + '）', v: x.name })));
+        if (!to) return;
+        const r = await post('/api/person/merge', { src: [p.name], dst: to });
+        if (!r.ok) return toast(r.msg || '合不了');
+        toast('合了 ' + r.done + ' 个文件');
+        viewGal();
+        return;
+      }
+      if (v === 'hide') {
+        const r = await post('/api/person/hide', { name: p.name, hide: true });
+        if (!r.ok) return toast(r.msg || '弄不了');
+        toast('藏起来了，图片还在');
+        viewGal();
+        return;
+      }
+    if (v === 'rename') {
+        const n = await askText('改成什么名字', p.name);
+        if (!n || n === p.name) return;
+        const r = await post('/api/person/rename', { old: p.name, new: n });
+        if (!r.ok) return toast(r.msg || '改不了');
+        toast('改好了'); viewGal();
+      } else if (v === 'del') {
+        const r = await post('/api/person/delete', { name: p.name });
+        if (!r.ok) return toast(r.msg || '删不了');
+        toast('挪进回收站了'); viewGal();
+      }
+    };
+    w.appendChild(mn);
+    w.onclick = () => { GAL.cur = p.name; viewPerson(p.name); };
+    box.appendChild(w);
+  });
+  m.appendChild(box);
+  if (restoreY > 0) {
+    requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, restoreY)));
+  }
+}
+
+
+function thumbOf(person, fn) {
+  return '/thumb/' + encodeURIComponent(person) + '/' + encodeURIComponent(fn);
+}
+
+async function viewVideos(page) {
+  page = page || 0;
+  const r = await api('/api/videos?page=0&size=500');
+  const m = $('#app');
+  m.innerHTML = '';
+  const hd = el('div', 'hd');
+  const bk = el('button', 'back', '\u2039 \u56fe\u5e93');
+  bk.onclick = () => { GAL_FILTER = 'all'; viewGal(); };
+  hd.appendChild(bk);
+  hd.appendChild(el('h1', null, '\u89c6\u9891'));
+  m.appendChild(hd);
+  if (!r.ok) { m.appendChild(el('div', 'empty', r.msg || '\u8bfb\u4e0d\u5230')); return; }
+  m.appendChild(el('div', 'muted', '\u5171 ' + r.total + ' \u4e2a\u89c6\u9891'));
+
+  const g = el('div', 'grid');
+  r.items.forEach(it => {
+    const c = el('div', 'thumb');
+    const im = el('img');
+    im.src = thumbOf(it.person, it.fn);
+    im.loading = 'lazy';
+    im.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:10px';
+    c.appendChild(im);
+    const pl = el('div', 'ck', '\u25b6');
+    c.appendChild(pl);
+    c.onclick = () => openViewer(r.items, r.items.indexOf(it), '\u89c6\u9891');
+    g.appendChild(c);
+  });
+  m.appendChild(g);
+
+
+}
+
+async function setCover(pname, fn) {
+  const r = await post('/api/person/cover', { name: pname, fn });
+  if (!r.ok) return toast(r.msg || '设不了');
+  toast('封面换好了');
+  viewPerson(pname);
+}
+
+async function viewPerson(name) {
+  if (V === 'gal') { GAL_SCROLL = window.scrollY; pushNav({ p: name }); }
+  const d = await api('/api/person?name=' + encodeURIComponent(name));
+  const m = $('#app');
+  m.innerHTML = '';
+  GAL.sel.clear(); GAL.pick = false; GAL.cur = name; GAL.show = GAL_PAGE;
+
+  const hd = el('div', 'hd');
+  const back = el('button', 'back', '‹ 图库');
+  back.onclick = () => viewGal();
+  hd.appendChild(back);
+  const right = el('div');
+  const bpick = el('button', 'mini', '选择');
+  bpick.onclick = () => { GAL.pick = !GAL.pick; GAL.sel.clear(); viewPerson(name); };
+  right.appendChild(bpick);
+  hd.appendChild(right);
+  m.appendChild(hd);
+
+  if (!d.ok) { m.appendChild(el('div', 'card muted', d.msg || '打开失败')); return; }
+  m.appendChild(el('div', 'muted', `${d.label}　${d.files.length} 个文件`));
+  if (!d.files.length) {
+    m.appendChild(el('div', 'empty', '这里还是空的。把别的卡片里的照片移过来吧。'));
+  }
+
+  const g = el('div', 'grid');
+  g.style.marginTop = '10px';
+  d.files.slice(0, GAL.show).forEach(f => {
+    const t = el('div', 'thumb');
+    if (f.video) {
+      const v = el('video');
+      v.src = f.url; v.muted = true; v.playsInline = true; v.preload = 'metadata';
+      t.appendChild(v);
+      t.appendChild(el('div', 'vtag', '▶'));
+    } else {
+      const i = el('img'); i.src = f.url; i.loading = 'lazy';
+      t.appendChild(i);
+    }
+    if (GAL.pick) {
+      t.appendChild(el('div', 'ck', GAL.sel.has(f.fn) ? '✓' : ''));
+      if (GAL.sel.has(f.fn)) t.classList.add('sel');
+    }
+    t.oncontextmenu = null;
+    let _lp = null, _fired = false;
+    t.ontouchstart = () => {
+      _fired = false;
+      _lp = setTimeout(() => {
+        _fired = true;
+        GAL.pick = true;
+        GAL.sel.add(f.fn);
+        GAL.files = d.files;
+        viewPerson(name);
+      }, 500);
+    };
+    t.ontouchend = () => { if (_lp) clearTimeout(_lp); };
+    t.ontouchmove = () => { if (_lp) clearTimeout(_lp); };
+    t.onclick = () => {
+      if (_lp) { clearTimeout(_lp); _lp = null; }
+      if (_fired) { _fired = false; return; }
+      if (GAL.pick) {
+        if (GAL.sel.has(f.fn)) GAL.sel.delete(f.fn); else GAL.sel.add(f.fn);
+        GAL.files = d.files;
+        viewPerson(name);
+      } else {
+        openViewer(d.files, [...d.files].findIndex(x => x.fn === f.fn), name);
+      }
+    };
+    g.appendChild(t);
+  });
+  m.appendChild(g);
+  if (d.files.length > GAL.show) {
+    const more = el('button', 'mini', `\u52a0\u8f7d\u66f4\u591a\uff08\u8fd8\u5269 ${d.files.length - GAL.show}\uff09`);
+    more.style.cssText = 'width:100%;margin:14px 0 24px';
+    more.onclick = () => { GAL.show += GAL_PAGE; viewPerson(name); window.scrollTo(0, document.body.scrollHeight - 800); };
+    m.appendChild(more);
+  } else if (d.files.length > 0) {
+    m.appendChild(el('div', 'muted', `\u5168\u90e8 ${d.files.length} \u5f20\u5df2\u52a0\u8f7d`));
+  }
+  GAL.files = d.files;
+
+  if (GAL.pick) {
+    const bar = el('div', 'selbar');
+    bar.appendChild(el('div', 'cnt', `${GAL.sel.size} 张`));
+    const bmv = el('button', null, '移动');
+    bmv.onclick = async () => {
+      if (!GAL.sel.size) return toast('先选几张');
+      const others = GAL.people.filter(p => p.name !== name);
+      if (!others.length) return toast('没有别的卡片');
+      const v = await askMenu('移到哪张卡', others.slice(0, 12).map(p => ({ t: p.label, v: p.name })));
+      if (!v) return;
+      const files = [...GAL.sel].map(fn => ({ person: name, fn }));
+      const r = await post('/api/files/move', { files, to: v });
+      if (!r.ok) return toast(r.msg || '移不了');
+      toast(`移走 ${r.done} 个`);
+      GAL.pick = false; GAL.sel.clear();
+      viewPerson(name);
+    };
+    const bmk = el('button', null, '建新卡');
+    bmk.onclick = async () => {
+      if (!GAL.sel.size) return toast('先选几张');
+      const nm = await askText('新卡片叫什么', '新人物_' + Math.floor(Math.random() * 90 + 10));
+      if (!nm) return;
+      const files = [...GAL.sel].map(fn => ({ person: name, fn }));
+      const r = await post('/api/person/mkfrom', { name: nm.trim(), files });
+      if (!r.ok) return toast(r.msg || '建不了');
+      toast('建好了，移走 ' + r.done + ' 张');
+      GAL.pick = false; GAL.sel.clear();
+      viewGal();
+    };
+    const bcv = el('button', null, '设封面');
+    bcv.onclick = async () => {
+      if (GAL.sel.size !== 1) return toast('选一张');
+      const fn = [...GAL.sel][0];
+      const r = await post('/api/person/cover', { name, fn });
+      if (!r.ok) return toast(r.msg || '设不了');
+      toast('封面换好了');
+      GAL.pick = false; GAL.sel.clear();
+      viewPerson(name);
+    };
+    const bsf = el('button', null, '标为安全');
+    bsf.onclick = async () => {
+      if (!GAL.sel.size) return toast('先选几张');
+      const files = [...GAL.sel].map(fn => ({ person: name, fn }));
+      const r = await post('/api/files/safe', { files });
+      if (!r.ok) return toast(r.msg || '标不了');
+      toast('标了 ' + r.done + ' 张');
+      GAL.pick = false; GAL.sel.clear();
+      viewPerson(name);
+    };
+    const bdl = el('button', 'bad', '删除');
+    bdl.onclick = async () => {
+      if (!GAL.sel.size) return toast('先选几张');
+      const files = [...GAL.sel].map(fn => ({ person: name, fn }));
+      const r = await post('/api/files/delete', { files });
+      if (!r.ok) return toast(r.msg || '删不了');
+      toast(`删了 ${r.done} 个（在回收站）`);
+      GAL.pick = false; GAL.sel.clear();
+      viewPerson(name);
+    };
+    bar.appendChild(bmv);
+    bar.appendChild(bmk);
+    bar.appendChild(bcv);
+    bar.appendChild(bsf); bar.appendChild(bdl);
+    document.body.appendChild(bar);
+    m.style.paddingBottom = '80px';
+  }
+}
+
+async function viewSet() {
+  const s = await api('/api/settings');
+  const m = $('#app');
+  m.innerHTML = '';
+  m.appendChild(el('h1', null, '设置'));
+  const c = el('div', 'card');
+  c.appendChild(el('label', null, '每天允许的次数目标'));
+  const i1 = el('input'); i1.type = 'number'; i1.value = s.daily_goal; i1.min = 0;
+  c.appendChild(i1);
+  c.appendChild(el('label', null, '冷却时长（分钟，最少）'));
+  const i2 = el('input'); i2.type = 'number'; i2.value = s.cool_min; i2.min = 1;
+  c.appendChild(i2);
+  c.appendChild(el('label', null, '破戒后能看多久（分钟）'));
+  const i4 = el('input'); i4.type = 'number'; i4.value = (s.open_min == null ? 5 : s.open_min); i4.min = 1;
+  c.appendChild(i4);
+  c.appendChild(el('label', null, '图库目录（人脸归类输出文件夹）'));
+  const i3 = el('input'); i3.value = s.gallery_root || '';
+  i3.placeholder = 'C:\\...\\_test_group';
+  c.appendChild(i3);
+  m.appendChild(c);
+  const b = el('button', null, '保存');
+  b.onclick = async () => {
+    await post('/api/settings', {
+      daily_goal: +i1.value || 1, cool_min: +i2.value || 10,
+      open_min: +i4.value || 5, gallery_root: i3.value.trim()
+    });
+    toast('存好了');
+  };
+  m.appendChild(b);
+  const b2 = el('button', 'ghost mt', '刷新图库');
+
+  const bBk = el('button', 'ghost mt', '\u5907\u4efd\u6570\u636e');
+  m.appendChild(bBk);
+  bBk.onclick = async () => {
+    const r = await post('/api/backup', {});
+    if (!r.ok) return toast(r.msg || '\u5907\u4efd\u5931\u8d25');
+    toast('\u5df2\u5907\u4efd ' + Math.round(r.size / 1024) + ' KB');
+  };
+  b2.onclick = () => { viewGal(); setNav('gal'); };
+  m.appendChild(b2);
+
+  const bR = el('button', 'ghost mt', '重置进度（清空所有记录）');
+  bR.style.color = 'var(--bad)';
+  bR.onclick = async () => {
+    if (!confirm('确定清空吗？所有“动了念头 / 忍住了 / 没忍住”的记录都会没，图库不受影响。')) return;
+    const r = await post('/api/reset', {});
+    if (!r.ok) return toast(r.msg || '清不掉');
+    toast('清空了');
+    await loadStatus();
+    viewSet();
+  };
+  m.appendChild(bR);
+}
+
+function toast(t) {
+  const d = el('div', null, t);
+  d.style.cssText = 'position:fixed;left:16px;right:16px;bottom:calc(88px + env(safe-area-inset-bottom));'
+    + 'background:rgba(40,44,56,.96);color:#fff;padding:12px 14px;border-radius:12px;'
+    + 'font-size:13.5px;text-align:center;z-index:60;transition:opacity .3s';
+  document.body.appendChild(d);
+  setTimeout(() => { d.style.opacity = 0; setTimeout(() => d.remove(), 320); }, 2000);
+}
+
+function setNav(v) {
+  if (V && V !== v) { GAL_SCROLL = 0; pushNav({ v: v }); }
+  V = v;
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
+  ({ home: viewHome, stats: viewStats, gal: viewGal, spin: renderSpin, set: viewSet, heat: renderHeat })[v]();
+}
+document.querySelectorAll('nav a').forEach(a => a.onclick = () => setNav(a.dataset.v));
+if ($('#vwX')) $('#vwX').onclick = () => vwClose();
+
+window.addEventListener('popstate', function (e) {
+  const st = e.state || {};
+  if (st.p) { viewPerson(st.p); return; }
+  if (st.v) {
+    V = '';
+    GAL_SCROLL = st.y || 0;
+    setNav(st.v);
+    return;
+  }
+  if (V && V !== 'home') { V = ''; setNav('home'); return; }
+});
+$('#sheet').onclick = e => { if (e.target.id === 'sheet') closeSheet(); };
+
+function showLogin() {
+  const m = $('#app');
+  m.innerHTML = '';
+  const c = el('div', 'card');
+  c.style.marginTop = '70px';
+  c.appendChild(el('h1', null, '需要密码'));
+  c.appendChild(el('div', 'muted', '只有你自己能看'));
+  const i = el('input');
+  i.type = 'password'; i.placeholder = '密码'; i.style.marginTop = '16px';
+  c.appendChild(i);
+  const b = el('button', 'mt', '进入');
+  b.onclick = async () => {
+    const r = await post('/api/login', { pw: i.value });
+    if (!r.ok) return toast(r.msg || '密码不对');
+    location.reload();
+  };
+  c.appendChild(b);
+  m.appendChild(c);
+  const nv = document.querySelector('nav');
+  if (nv) nv.style.display = 'none';
+  document.body.classList.add('locked-ui');
+}
+
+(async () => {
+  try {
+    ST = await api('/api/status');
+  } catch (e) {
+    showLogin();
+    return;
+  }
+  await viewHome();
+  if (ST.cool.active) TIMER = setInterval(timerTick, 1000);
+})();
+</script>
+</body>
+</html>
