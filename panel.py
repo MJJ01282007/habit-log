@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""watch 服务控制面板 —— 只管启动/停止/自检，不展示任何数据。"""
+"""habit-log 服务控制面板 —— 只管启动/停止/自检，不展示任何数据。"""
 import os
 import re
 import socket
@@ -87,7 +87,7 @@ def lan_ips():
 class Panel(object):
     def __init__(self):
         self.win = tk.Tk()
-        self.win.title("watch")
+        self.win.title("habit-log")
         self.win.configure(bg=BG)
         self.win.geometry("420x300")
         self.win.resizable(False, False)
@@ -102,7 +102,7 @@ class Panel(object):
         return lb
 
     def build(self):
-        self.label("watch 服务", 20, TX, True, (22, 4))
+        self.label("habit-log 服务", 20, TX, True, (22, 4))
         self.st = self.label("检查中…", 12, TX2)
         self.addr = self.label("", 12, TX2)
         self.warn = self.label("", 11, BAD, False, (4, 0))
@@ -168,7 +168,7 @@ class Panel(object):
         if pids_on_port(PORT):
             self.check()
             if pids_on_port(PORT):
-                messagebox.showwarning("watch", "端口 %d 还被占着，先点「停止」或关掉占用的程序。" % PORT)
+                messagebox.showwarning("habit-log", "端口 %d 还被占着，先点「停止」或关掉占用的程序。" % PORT)
                 return
         flags = 0x08000000 | 0x00000008  # NO_WINDOW | DETACHED
         try:

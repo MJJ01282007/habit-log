@@ -30,7 +30,7 @@ DATA = os.path.join(BASE, "data")
 os.makedirs(DATA, exist_ok=True)
 DB = os.path.join(DATA, "watch.db")
 
-app = FastAPI(title="watch", docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="habit-log", docs_url=None, redoc_url=None, openapi_url=None)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS events(
@@ -1304,7 +1304,7 @@ if __name__ == "__main__":
                 if i and not i.startswith("127.")]
     except Exception:
         _ips = []
-    print("watch ready on port %d" % port)
+    print("habit-log ready on port %d" % port)
     for _i in _ips:
         print("  http://%s:%d" % (_i, port))
     uvicorn.run(app, host="0.0.0.0", port=port, log_level="warning")
